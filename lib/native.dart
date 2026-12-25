@@ -5,7 +5,7 @@ import 'store.dart';
 
 export 'platform_android.dart'
     if (dart.library.js_interop) 'platform_web.dart'
-    show canFullScreen, fullScreen, ring, start, toggleFullScreen;
+    show canFullScreen, fullScreen, openLink, ring, start, toggleFullScreen;
 
 /// Everything the system should ring for, so that it can do so while the app is
 /// closed.

@@ -45,6 +45,9 @@ flutter run -d chrome
 tool/publish_web.sh   # web build to GitHub Pages
 ```
 
+## Author
+[Subhendra Satapathy](https://subhendra.com)
+
 ## License
 Apache License 2.0, see `LICENSE`. The Oswald font is under the SIL Open Font
 License, see `assets/fonts/OFL-Oswald.txt`.

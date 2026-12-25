@@ -29,6 +29,9 @@ Future<bool> save(String name, String text) async =>
 
 Future<String?> open() => _call<String>('open');
 
+/// Only the web version links out.
+void openLink(String url) {}
+
 /// The app already fills the screen.
 const canFullScreen = false;
 final ValueListenable<bool> fullScreen = ValueNotifier(false);

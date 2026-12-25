@@ -174,6 +174,8 @@ Future<String?> open() {
   return done.future;
 }
 
+void openLink(String url) => web.window.open(url, '_blank', 'noopener');
+
 /// False on browsers without it, such as Safari on iPhone.
 bool get canFullScreen => web.document.fullscreenEnabled;
 

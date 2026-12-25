@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
@@ -133,6 +134,29 @@ class _SettingsPanelState extends State<SettingsPanel> {
                       'reminders.',
               style: SuType.caption(p.su),
             ),
+            if (kIsWeb) ...[
+              const SizedBox(height: SuSpace.s5),
+              Text('Author', style: SuType.subtle(p.su)),
+              const SizedBox(height: SuSpace.s2),
+              Text('Subhendra Satapathy', style: SuType.body(p.su)),
+              const SizedBox(height: SuSpace.s2),
+              Wrap(
+                spacing: SuSpace.s3,
+                runSpacing: SuSpace.s3,
+                children: [
+                  BrutChip(
+                    palette: p,
+                    label: 'subhendra.com',
+                    onTap: () => openLink('https://subhendra.com'),
+                  ),
+                  BrutChip(
+                    palette: p,
+                    label: 'Source on GitHub',
+                    onTap: () => openLink('https://github.com/subhn23/khatpat'),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
