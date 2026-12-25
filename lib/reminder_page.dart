@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
@@ -64,12 +65,16 @@ class _ReminderPageState extends State<ReminderPage> {
             ),
           ],
         ),
-        if (!_allowed)
+        if (kIsWeb || !_allowed)
           Padding(
             padding: const EdgeInsets.only(top: SuSpace.s2),
             child: Text(
-              'Notifications are off, so nothing will ring while Khatpat is '
-              'closed. Turn them on in the phone\'s settings.',
+              kIsWeb
+                  ? 'Reminders ring only while this page is open. Allow '
+                        'notifications to see them when it is out of sight.'
+                  : 'Notifications are off, so nothing will ring while '
+                        'Khatpat is closed. Turn them on in the phone\'s '
+                        'settings.',
               style: SuType.subtle(p.su),
             ),
           ),

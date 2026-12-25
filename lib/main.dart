@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import 'clock_screen.dart';
+import 'native.dart';
 import 'palette.dart';
 import 'settings.dart';
 import 'store.dart';
@@ -12,6 +13,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Full screen; a swipe brings the system bars back for a moment.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  start();
   runApp(KhatpatApp(prefs: await SharedPreferences.getInstance()));
 }
 

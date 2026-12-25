@@ -1,8 +1,11 @@
 # Khatpat (खटपट)
 
-A flip clock that works offline, with no ads, accounts or paid features.
+A flip clock with no ads, accounts or paid features. The Android app works
+offline.
 
-Built with Flutter, the widgets of `../sutra_ui` and visilearn's retro colours. Android only.
+**Try it in your browser: <https://subhn23.github.io/khatpat/>**
+
+Built with Flutter, the widgets of `../sutra_ui` and visilearn's retro colours.
 The clock face is set in Oswald (SIL Open Font License, see `assets/fonts`).
 
 ## Now
@@ -20,6 +23,11 @@ brown noise and rain are generated on the phone and play while the app is in
 front. Settings, cities, tags, history and reminders can be saved to a file and
 restored; the file is plain JSON and not encrypted.
 
+## In the browser
+The web version has a full screen button (not on iPhone Safari). A web page
+cannot ring once it is closed, so timers and reminders ring only while it is
+open. Your data stays in that browser.
+
 ## Later
 System screensaver and home-screen widgets.
 
@@ -33,6 +41,8 @@ git clone https://github.com/subhn23/khatpat
 cd khatpat
 flutter test
 flutter build apk --release --split-per-abi --target-platform android-arm64
+flutter run -d chrome
+tool/publish_web.sh   # web build to GitHub Pages
 ```
 
 ## License

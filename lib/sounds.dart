@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
@@ -53,8 +54,10 @@ class SoundsPanel extends StatelessWidget {
             ),
             const SizedBox(height: SuSpace.s4),
             Text(
-              'Made on the phone. Plays while Khatpat is in front; use the '
-              'volume keys to set how loud.',
+              kIsWeb
+                  ? 'Made in your browser. Plays while this page is open.'
+                  : 'Made on the phone. Plays while Khatpat is in front; use '
+                        'the volume keys to set how loud.',
               style: SuType.subtle(p.su),
             ),
           ],

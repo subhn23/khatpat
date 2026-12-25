@@ -21,9 +21,7 @@ Path mark() {
     ..cubicTo(424, y + 80, 334, y + 56, 200, y + 52)
     ..close();
   var path = Path()
-    ..addRRect(
-      RRect.fromLTRBR(234, 210, 790, 828, const Radius.circular(110)),
-    );
+    ..addRRect(RRect.fromLTRBR(234, 210, 790, 828, const Radius.circular(110)));
   for (final y in [344.0, 548.0]) {
     path = Path.combine(PathOperation.difference, path, cut(y));
   }
@@ -80,6 +78,26 @@ void main() {
           (108 * value).round(),
           (c) => paintMark(c, 440),
         );
+      }
+      // The web app: a rounded square, and full-bleed ones to be masked.
+      void tile(Canvas c) {
+        c.drawRRect(
+          RRect.fromLTRBR(32, 32, 992, 992, const Radius.circular(215)),
+          Paint()..color = amber,
+        );
+        paintMark(c, 620);
+      }
+
+      await png('web/favicon.png', 48, tile);
+      for (final s in [192, 512]) {
+        await png('web/icons/Icon-$s.png', s, tile);
+        await png('web/icons/Icon-maskable-$s.png', s, (c) {
+          c.drawRect(
+            const Rect.fromLTWH(0, 0, 1024, 1024),
+            Paint()..color = amber,
+          );
+          paintMark(c, 520);
+        });
       }
       final preview = Platform.environment['ICON_PREVIEW'];
       if (preview != null) {

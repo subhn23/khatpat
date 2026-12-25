@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
@@ -61,6 +62,7 @@ class _ClockScreenState extends State<ClockScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.store.addListener(_changed);
+    fullScreen.addListener(_redraw);
     _check();
     scheduleAlarms(widget.store);
     _wait();
@@ -74,6 +76,8 @@ class _ClockScreenState extends State<ClockScreen> with WidgetsBindingObserver {
       _tick,
     );
   }
+
+  void _redraw() => setState(() {});
 
   void _changed() {
     scheduleAlarms(widget.store);
@@ -106,13 +110,16 @@ class _ClockScreenState extends State<ClockScreen> with WidgetsBindingObserver {
       ?ended,
       for (final r in due) r.label.isEmpty ? 'Reminder' : r.label,
     ].join('\n');
+    ring(_notice!);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _tick();
-    } else {
+    } else if (!kIsWeb) {
+      // A browser tab out of focus is often still in sight, and must go on
+      // ticking to ring.
       _timer?.cancel();
       // Noise plays only while the app is in front.
       if (state == AppLifecycleState.paused && _noise != null) _play(null);
@@ -123,6 +130,7 @@ class _ClockScreenState extends State<ClockScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.store.removeListener(_changed);
+    fullScreen.removeListener(_redraw);
     _timer?.cancel();
     super.dispose();
   }
@@ -270,6 +278,22 @@ class _ClockScreenState extends State<ClockScreen> with WidgetsBindingObserver {
         button(LucideIcons.bell, 'Reminders', AppPage.reminders),
         button(LucideIcons.music, 'Sounds', null, _Window.sounds),
         button(LucideIcons.settings, 'Settings', null, _Window.settings),
+        if (canFullScreen)
+          Padding(
+            padding: const EdgeInsets.all(SuSpace.s1),
+            child: DecoratedBox(
+              decoration: p.brut(radius: 8, depth: 2),
+              child: SuIconButton(
+                icon: fullScreen.value
+                    ? LucideIcons.minimize
+                    : LucideIcons.maximize,
+                semanticLabel: fullScreen.value
+                    ? 'Leave full screen'
+                    : 'Full screen',
+                onPressed: toggleFullScreen,
+              ),
+            ),
+          ),
       ];
       final page = Padding(
         padding: const EdgeInsets.all(SuSpace.s4),
