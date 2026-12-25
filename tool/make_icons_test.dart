@@ -1,43 +1,66 @@
-// Regenerates the launcher icons: flutter test tool/make_icons_test.dart
+// Regenerates the launcher and web icons: flutter test tool/make_icons_test.dart
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Also `ic_launcher_background` in res/values/colors.xml.
 const amber = Color(0xFFC97B00);
 const white = Color(0xFFFFFFFF);
+const ink = Color(0xFF3F372F);
 
-/// A flip card as three plates, the cuts dipping like a falling flap. Drawn on
-/// a 1024 square.
-Path mark() {
-  Path cut(double y) => Path()
-    ..moveTo(200, y)
-    ..cubicTo(334, y + 4, 424, y + 28, 512, y + 82)
-    ..cubicTo(600, y + 28, 690, y + 4, 824, y)
-    ..lineTo(824, y + 52)
-    ..cubicTo(690, y + 56, 600, y + 80, 512, y + 134)
-    ..cubicTo(424, y + 80, 334, y + 56, 200, y + 52)
-    ..close();
-  var path = Path()
-    ..addRRect(RRect.fromLTRBR(234, 210, 790, 828, const Radius.circular(110)));
-  for (final y in [344.0, 548.0]) {
-    path = Path.combine(PathOperation.difference, path, cut(y));
-  }
-  return path;
-}
-
-void paintMark(Canvas canvas, double height) {
-  final path = mark();
-  final bounds = path.getBounds();
-  canvas
+/// A flip card showing 12, with its split line and a hinge at each side, drawn
+/// about the middle of a 1024 square. The card is 640 tall; [height] scales it.
+///
+/// With [mono] the digits and split are holes, for themed icons, which keep
+/// only the shape.
+void paintMark(Canvas c, double height, {bool mono = false}) {
+  const card = Rect.fromLTRB(222, 192, 802, 832);
+  const middle = Offset(512, 512);
+  final hole = Paint()..blendMode = BlendMode.dstOut;
+  c
     ..save()
-    ..translate(512, 512)
-    ..scale(height / bounds.height)
-    ..translate(-bounds.center.dx, -bounds.center.dy)
-    ..drawPath(path, Paint()..color = white)
-    ..restore();
+    ..translate(middle.dx, middle.dy)
+    ..scale(height / card.height)
+    ..translate(-middle.dx, -middle.dy);
+  if (mono) c.saveLayer(null, Paint());
+  c.drawRRect(
+    RRect.fromRectAndRadius(card, const Radius.circular(60)),
+    Paint()..color = white,
+  );
+  final digits = TextPainter(
+    text: TextSpan(
+      text: '12',
+      style: TextStyle(
+        fontFamily: 'Oswald',
+        fontSize: 430,
+        height: 1,
+        color: mono ? null : ink,
+        foreground: mono ? hole : null,
+        fontVariations: const [FontVariation('wght', 700)],
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  // Oswald's digits sit high in their line; bring them to the middle.
+  digits.paint(c, middle - Offset(digits.width / 2, digits.height / 2 - 43));
+  c.drawRect(
+    Rect.fromLTRB(card.left, 503, card.right, 521),
+    mono ? hole : (Paint()..color = amber),
+  );
+  for (final x in [card.left, card.right]) {
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(x, 512), width: 34, height: 100),
+        const Radius.circular(17),
+      ),
+      Paint()..color = mono ? white : ink,
+    );
+  }
+  if (mono) c.restore();
+  c.restore();
 }
 
 Future<void> png(String path, int size, void Function(Canvas) draw) async {
@@ -53,6 +76,11 @@ Future<void> png(String path, int size, void Function(Canvas) draw) async {
 void main() {
   testWidgets('write icons', (t) async {
     await t.runAsync(() async {
+      final font = File('assets/fonts/Oswald.ttf').readAsBytesSync();
+      await (FontLoader(
+        'Oswald',
+      )..addFont(Future.value(ByteData.sublistView(font)))).load();
+
       const densities = {
         'mdpi': 1.0,
         'hdpi': 1.5,
@@ -73,19 +101,26 @@ void main() {
         });
         // Android 8+: the launcher masks the background itself. The mark stays
         // inside the 66/108 safe circle.
+        final size = (108 * value).round();
         await png(
           '$dir/ic_launcher_foreground.png',
-          (108 * value).round(),
+          size,
           (c) => paintMark(c, 440),
         );
+        await png(
+          '$dir/ic_launcher_monochrome.png',
+          size,
+          (c) => paintMark(c, 440, mono: true),
+        );
       }
+
       // The web app: a rounded square, and full-bleed ones to be masked.
       void tile(Canvas c) {
         c.drawRRect(
           RRect.fromLTRBR(32, 32, 992, 992, const Radius.circular(215)),
           Paint()..color = amber,
         );
-        paintMark(c, 620);
+        paintMark(c, 640);
       }
 
       await png('web/favicon.png', 48, tile);
@@ -97,16 +132,6 @@ void main() {
             Paint()..color = amber,
           );
           paintMark(c, 520);
-        });
-      }
-      final preview = Platform.environment['ICON_PREVIEW'];
-      if (preview != null) {
-        await png(preview, 512, (c) {
-          c.drawRRect(
-            RRect.fromLTRBR(100, 100, 924, 924, const Radius.circular(185)),
-            Paint()..color = amber,
-          );
-          paintMark(c, 540);
         });
       }
     });
